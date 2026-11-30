@@ -422,7 +422,7 @@ async function bankView(draft){
 }
 const BF={cls:"SS1",std:"Any",topic:""};
 const SB=(window.CFG&&CFG.SUPA_URL&&window.supabase)?supabase.createClient(CFG.SUPA_URL,CFG.SUPA_KEY):null;
-let ME=null,instEv=null,DF="All",REC=false;
+  if(ME&&ME.role==="teacher"){nav.push(h("button",{class:"pill",onclick:dash},"Dashboard"));nav.push(h("button",{class:"pill",onclick:quizzesView},"Quizzes"));nav.push(h("button",{class:"pill",onclick:annEdit},"Notice"))}
 if(SB)SB.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){REC=true;if(window.__sp)newPwView()}});
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e});
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
