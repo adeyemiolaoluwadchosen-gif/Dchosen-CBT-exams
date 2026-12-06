@@ -456,6 +456,71 @@ async function annEdit(){
   view(h("button",{class:"lnk",onclick:setup},"← Back to practice"),h("h1",{},"Home screen notice"),h("p",{class:"mut"},"Students see this on their home screen when they open the app. Maximum 600 characters."),ta,h("div",{class:"row",style:"margin-top:10px"},h("button",{class:"go",onclick:()=>save(ta.value.trim())},"Save notice"),h("button",{class:"pill",onclick:()=>{ta.value="";save("")}},"Remove notice")),msg);
 }
 /* ===== end notice ===== */
+  /* ===== Colourful look and welcome screen ===== */
+(function(){
+const st=document.createElement("style");
+st.textContent=`
+:root{--bg2:linear-gradient(180deg,#e8f0ff 0%,#fff2e2 55%,#f1e8ff 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg2:linear-gradient(180deg,#0b1020 0%,#11152e 60%,#190f2c 100%)}}
+:root[data-theme="dark"]{--bg2:linear-gradient(180deg,#0b1020 0%,#11152e 60%,#190f2c 100%)}
+body{background:var(--bg2);background-attachment:fixed;min-height:100vh}
+#app>.hero{background:linear-gradient(135deg,#1536c9,#5b2fd6 55%,#c2368f);background-size:200% 200%;animation:up .35s ease both,wbg 12s ease infinite}
+.pills .pill:nth-child(1){background:#ffb800;color:#1a1200}
+.pills .pill:nth-child(2){background:#2ee6a6;color:#06281c}
+.pills .pill:nth-child(3){background:#ff8fb8;color:#3a0a1d}
+.pills .pill:nth-child(4){background:#7fd0ff;color:#06263a}
+.pills .pill:nth-child(5){background:#c9a6ff;color:#22083d}
+#app>.card{border-top:5px solid #ff7a18}
+#app>.card:nth-of-type(5n+2){border-top-color:#2ecc71}
+#app>.card:nth-of-type(5n+3){border-top-color:#a855f7}
+#app>.card:nth-of-type(5n+4){border-top-color:#ec4899}
+#app>.card:nth-of-type(5n+5){border-top-color:#06b6d4}
+.card:nth-of-type(5n+1) .num{background:#ff7a18;color:#fff}
+.card:nth-of-type(5n+2) .num{background:#2ecc71;color:#fff}
+.card:nth-of-type(5n+3) .num{background:#a855f7;color:#fff}
+.card:nth-of-type(5n+4) .num{background:#ec4899;color:#fff}
+.card:nth-of-type(5n+5) .num{background:#06b6d4;color:#fff}
+.chip{transition:transform .12s,box-shadow .12s}
+.chip:active{transform:scale(.96)}
+.chip:not(.subj)[aria-pressed="true"]{background:linear-gradient(135deg,#ff7a18,#ffb800);border-color:transparent;color:#1a1200;box-shadow:0 4px 12px rgba(255,122,24,.35)}
+.go{transition:transform .12s}.go:active{transform:scale(.98)}
+#wel{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;overflow:hidden;background:linear-gradient(135deg,#1b3fd1,#6a2fd6 50%,#e0457b);background-size:200% 200%;animation:wbg 8s ease infinite,wfade .4s ease both;color:#fff;text-align:center}
+#wel.out{opacity:0;transition:opacity .45s}
+.wb{position:absolute;bottom:-30px;border-radius:50%;opacity:.8;animation:wrise linear infinite}
+@keyframes wrise{from{transform:translateY(0) rotate(0)}to{transform:translateY(-115vh) rotate(360deg)}}
+@keyframes wbg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes wfade{from{opacity:0}to{opacity:1}}
+.wbox{position:relative;z-index:1;max-width:420px}
+.wlogo{width:150px;height:150px;margin:0 auto 18px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 6px rgba(255,255,255,.25),0 0 40px rgba(255,184,0,.8);animation:wpop .8s cubic-bezier(.2,1.4,.4,1) both,wfloat 3s ease-in-out .8s infinite}
+#wel .wlogo img{border-radius:50%;display:block}
+@keyframes wpop{from{transform:scale(0) rotate(-180deg)}to{transform:none}}
+@keyframes wfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.wh{font:700 30px/1.2 Poppins,Inter,system-ui,sans-serif;margin:0 0 10px;animation:wup .6s .5s both}
+.wp{font-size:18px;margin:0 0 8px;animation:wup .6s .8s both}
+.ws{font-style:italic;color:#ffe08a;margin:0 0 24px;animation:wup .6s 1.1s both}
+.wgo{padding:14px 34px;border:0;border-radius:999px;background:linear-gradient(135deg,#ffd000,#ff9a00);color:#1a1200;font:700 18px Poppins,Inter,system-ui,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.3);animation:wup .6s 1.4s both,wpulse 1.8s 2s infinite}
+@keyframes wup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes wpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#wel,#wel *,#app>.hero{animation:none!important}}
+`;
+document.head.appendChild(st);
+})();
+function welcome(){
+  if(!ME||!ME.id||document.getElementById("wel"))return;
+  let k="";try{k=sessionStorage.getItem("eh_wel")||""}catch(e){}
+  if(k===ME.id)return;
+  try{sessionStorage.setItem("eh_wel",ME.id)}catch(e){}
+  const nm=String(ME.full_name||"Student").split(" ")[0];
+  const cols=["#ffb800","#ff4d8d","#2ee6a6","#4f7bff","#ff7a18","#b266ff"],bits=[];
+  for(let i=0;i<22;i++){const s=document.createElement("span");s.className="wb";const z=8+Math.random()*16;s.style.cssText="left:"+(Math.random()*100)+"%;width:"+z+"px;height:"+z+"px;background:"+cols[i%6]+";animation-delay:"+(Math.random()*3).toFixed(2)+"s;animation-duration:"+(4+Math.random()*4).toFixed(2)+"s";bits.push(s)}
+  const close=()=>{const el=document.getElementById("wel");if(el){el.classList.add("out");setTimeout(()=>el.remove(),450)}};
+  document.body.appendChild(h("div",{id:"wel",role:"dialog","aria-label":"Welcome"},bits,h("div",{class:"wbox"},h("div",{class:"wlogo"},h("img",{src:"logo.png",width:"120",height:"120",alt:"Dchosen Exam Practice logo"})),h("div",{class:"wh"},"Welcome, "+nm+"!"),h("p",{class:"wp"},"Ready to practise for WAEC, NECO and JAMB?"),h("p",{class:"ws"},"Learning with Purpose. Achieving with Excellence."),h("button",{class:"wgo",onclick:close},"Let’s go!"))));
+  setTimeout(close,7000);
+}
+const _setup2=setup;
+setup=function(){_setup2.apply(this,arguments);welcome()};
+if(SB)SB.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"){try{sessionStorage.removeItem("eh_wel")}catch(e){}}});
+/* ===== end colourful look ===== */
 if(SB)SB.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){REC=true;if(window.__sp)newPwView()}});
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e});
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
